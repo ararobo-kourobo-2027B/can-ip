@@ -1,2 +1,1 @@
-# stm32-template-repository
-template repository for stm32
+# can-ip
