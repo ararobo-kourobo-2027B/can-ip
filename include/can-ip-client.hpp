@@ -15,6 +15,8 @@
 #include "can-ip-config.hpp"
 #include "can-ip-def.hpp"
 
+#include "nx_api.h"
+
 namespace can_ip {
 class ip_client {
   protected:

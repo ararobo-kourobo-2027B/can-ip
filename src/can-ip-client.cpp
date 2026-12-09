@@ -9,8 +9,8 @@
  *
  */
 
-#include "include/can-ip-client.hpp"
-#include "include/can-ip.hpp"
+#include "can-ip-client.hpp"
+#include "can-ip.hpp"
 #include "nx_api.h"
 
 namespace can_ip {
