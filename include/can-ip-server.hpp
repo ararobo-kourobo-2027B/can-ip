@@ -17,7 +17,7 @@
 namespace can_ip {
 class ip_server {
   public:
-  can_ip_status set_ip();
+  can_ip_status_e set_ip();
 };
 
 } // namespace can_ip

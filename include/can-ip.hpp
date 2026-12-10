@@ -16,8 +16,8 @@
 #include "nx_api.h"
 
 namespace can_ip {
-can_ip_status can_ip_init();
+can_ip_status_e can_ip_init();
 
-VOID can_ip_stm32_fdcan_driver(NX_IP_DRIVER *ip_driver);
+void can_ip_stm32_fdcan_driver();
 
 }; // namespace can_ip
