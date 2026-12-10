@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include "can-ip-config.hpp"
 #include "can-ip-def.hpp"
 #include "nx_api.h"
 

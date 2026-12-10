@@ -12,6 +12,7 @@
 #pragma once
 
 #include "can-ip-def.hpp"
+#include "main.h"
 
 #define STATIC_IPv4_MOTOR_1 192, 168, 1, 1
 #define STATIC_IPv4_MOTOR_2 192, 168, 1, 2
@@ -20,6 +21,18 @@
 #define STATIC_IPv4_SERVER  192, 168, 0, 0
 #define STATIC_IPv4_WL      192, 168, 10, 0
 
+#define STATIC_ESP_CAN_ID
+
 #define IPv4_SUBNETMASK IPv4_ADDR(255, 255, 255, 00)
 
-#define IP_STACK_SIZE 4096
+#define IP_STACK_MEM_POOL_SIZE  4096
+#define PACKET_MEM_POOL_SIZE    1024
+#define ARP_CACHE_MEM_POOL_SIZE 1024
+
+#ifdef FDCAN1
+#define PAYLOAD_SIZE 64
+#define QUEUE_SIZE   64
+#else
+#define PAYLOAD_SIZE 8
+#define QUEUE_SIZE   8
+#endif
