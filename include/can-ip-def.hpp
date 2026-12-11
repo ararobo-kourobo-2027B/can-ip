@@ -14,7 +14,6 @@
 #include <cstdint>
 
 #define IPv4_ADDR(ip0, ip1, ip2, ip3) ((ip0 << 24) | (ip1 << 16) | (ip2 << 8) | (ip3))
-#define IS_SUPPORT
 
 namespace can_ip {
 enum can_ip_status_e : uint8_t {

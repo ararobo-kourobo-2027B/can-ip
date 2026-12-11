@@ -36,3 +36,21 @@
 #define PAYLOAD_SIZE 8
 #define QUEUE_SIZE   8
 #endif
+
+/*
+    11bit
+    0bit        : TCP or UDP
+    1~2bit      : port
+    3~6bit      : ip
+    7~9bit      : priority
+    10bit       : transmit limitation
+
+    29bit
+    0bit        : TCP or UDP
+    1~4bit      : port
+    5~20bi      : ip
+    21~24bit    : priority
+    25bit       : transmit limitation
+
+
+*/
