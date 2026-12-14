@@ -23,7 +23,7 @@ class ip_client {
   can_ip_status_e init();
 
   public:
-  can_ip_status_e set_my_ip(can_IPv4 *ip);
+  can_ip_status_e set_my_ip(can_IPv4 ip);
   can_ip_status_e set_my_static_ip(can_IPv4 ip);
 
   public:

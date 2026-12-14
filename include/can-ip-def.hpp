@@ -17,6 +17,10 @@
 #define IPv4_ADDR(ip0, ip1, ip2, ip3) ((ip0 << 24) | (ip1 << 16) | (ip2 << 8) | (ip3))
 
 #ifdef FDCAN1
+#define CAN_IP_HandleType    FDCAN_HandleTypeDef
+#define CAN_IP_FilterTypeDef FDCAN_FilterTypeDef
+#define CAN_IP_ConfigFilter  HAL_FDCAN_ConfigFilter
+
 #define CAN_IP_FILTER_MASK          FDCAN_FILTER_MASK
 #define CAN_IP_FRAME_CLASSIC        FDCAN_FRAME_CLASSIC
 #define CAN_IP_STANDARD_ID          FDCAN_STANDARD_ID
@@ -29,11 +33,17 @@
 #define CAN_IP_FILTER_TO_RXFIFO1    FDCAN_FILTER_TO_RXFIFO1
 
 #else
+#define CAN_IP_HandleType    CAN_HandleTypeDef
+#define CAN_IP_FilterTypeDef CAN_FilterTypeDef
+#define CAN_IP_ConfigFilter  HAL_CAN_ConfigFilter
+
 #define CAN_IP_FILTER_MASK CAN_FILTER_MASK
 #endif
 
 #define CAN_IP_CC_CAN 0x00
 #define CAN_IP_FD_CAN 0x01
+
+#define CAN_IP_MAX_BUS 3
 
 namespace can_ip {
 enum can_ip_status_e : uint8_t {

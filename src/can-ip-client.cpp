@@ -21,7 +21,7 @@ can_ip_status_e ip_client::init() {
   return status;
 }
 
-can_ip_status_e ip_client::set_my_ip(can_IPv4 *ip) {
+can_ip_status_e ip_client::set_my_ip(can_IPv4 ip) {
   can_ip_status_e status = CAN_IP_SUCCESS;
 
   return status;
