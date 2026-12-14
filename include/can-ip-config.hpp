@@ -37,20 +37,34 @@
 #define QUEUE_SIZE   8
 #endif
 
+#define CAN_IP_ACK 0x0808
+#define CAN_IP_NAK 0x8080
+
 /*
     11bit
     0bit        : TCP or UDP
-    1~2bit      : port
-    3~6bit      : ip
-    7~9bit      : priority
-    10bit       : transmit limitation
+    1~8bit      : ip
+    9bit        : disable client transmit
+    10bit       : initialization packet
 
     29bit
     0bit        : TCP or UDP
-    1~4bit      : port
-    5~20bi      : ip
-    21~24bit    : priority
-    25bit       : transmit limitation
+    1~8bit      : ip
+    9~24bit     : port
+    25bit       : disable client transmit
+    26bit       : initialization packet
 
 
 */
+
+#define CAN_IP_ID_TCP 0b0
+#define CAN_IP_ID_UDP 0b1
+#define CAN_IP_ID_IP  1
+
+#define CAN_IP_FD_ID_PORT          9
+#define CAN_IP_FD_ID_STOP_TRANSMIT 25
+#define CAN_IP_FD_ID_INIT_PACKET   26
+// FDCAN ID
+#define CAN_IP_CC_ID_STOP_TRANSMIT 9
+#define CAN_IP_CC_ID_INIT_PACKET   10
+// Classic CAN ID
