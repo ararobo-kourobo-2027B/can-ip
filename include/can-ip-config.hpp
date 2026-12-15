@@ -14,12 +14,7 @@
 #include "can-ip-def.hpp"
 #include "main.h"
 
-#define STATIC_IPv4_MOTOR_1 192, 168, 1, 1
-#define STATIC_IPv4_MOTOR_2 192, 168, 1, 2
-#define STATIC_IPv4_MOTOR_3 192, 168, 1, 3
-#define STATIC_IPv4_MOTOR_4 192, 168, 1, 4
-#define STATIC_IPv4_SERVER  192, 168, 1, 0
-#define STATIC_IPv4_WL      192, 168, 1, 5
+#define STATIC_IPv4_SERVER 192, 168, 0, 1
 
 #define STATIC_ESP_CAN_ID
 
@@ -54,17 +49,23 @@
     25bit       : disable client transmit
     26bit       : initialization packet
 
-
 */
 
-#define CAN_IP_ID_TCP 0b0
-#define CAN_IP_ID_UDP 0b1
-#define CAN_IP_ID_IP  1
+#define CAN_IP_ID_TCP           0b0
+#define CAN_IP_ID_UDP           0b1
+#define CAN_IP_ID_PROTOCPL_MASK 0b1
+#define CAN_IP_ID_IP            1
+#define CAN_IP_ID_IP_MASK       0xFF << CAN_IP_ID_IP
 
-#define CAN_IP_FD_ID_PORT          9
-#define CAN_IP_FD_ID_STOP_TRANSMIT 25
-#define CAN_IP_FD_ID_INIT_PACKET   26
+#define CAN_IP_FD_ID_PORT               9
+#define CAN_IP_FD_ID_PORT_MASK          0xFFFF << CAN_IP_FD_ID_PORT
+#define CAN_IP_FD_ID_STOP_TRANSMIT      25
+#define CAN_IP_FD_ID_STOP_TRANSMIT_MASK 0x1 << CAN_IP_FD_ID_STOP_TRANSMIT
+#define CAN_IP_FD_ID_INIT_PACKET        26
+#define CAN_IP_FD_ID_INIT_PACKET_MASK   0x1 << CAN_IP_FD_ID_INIT_PACKET
 // FDCAN ID
-#define CAN_IP_CC_ID_STOP_TRANSMIT 9
-#define CAN_IP_CC_ID_INIT_PACKET   10
+#define CAN_IP_CC_ID_STOP_TRANSMIT      9
+#define CAN_IP_CC_ID_STOP_TRANSMIT_MASK 0x1 << CAN_IP_CC_ID_STOP_TRANSMIT
+#define CAN_IP_CC_ID_INIT_PACKET        10
+#define CAN_IP_CC_ID_INIT_PACKET_MASK   0x1 << CAN_IP_CC_ID_INIT_PACKET
 // Classic CAN ID

@@ -13,4 +13,8 @@
 
 #include <cstdint>
 
-namespace can_ip {} // namespace can_ip
+namespace can_ip {
+
+#define CAN_IP_CLIENT_DEFAULT_PORT 50000
+
+} // namespace can_ip

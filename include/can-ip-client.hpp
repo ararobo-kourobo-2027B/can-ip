@@ -19,12 +19,23 @@
 namespace can_ip {
 class ip_client {
   protected:
-  public:
-  can_ip_status_e init();
+  CAN_IP_HandleType *can_bus;
+  uint32_t frame_id;
+  uint8_t frame_data[64];
+  uint8_t frame_size;
+  bool request_frame;
+
+  protected:
+  can_ip_status_e send();
+  can_ip_status_e wait_receive();
+  uint8_t dlc_table(uint8_t len);
 
   public:
-  can_ip_status_e set_my_ip(can_IPv4 ip);
-  can_ip_status_e set_my_static_ip(can_IPv4 ip);
+  can_ip_status_e init();
+  void get_my_bus(CAN_IP_HandleType *present_can_bus);
+
+  public:
+  can_IPv4 set_my_ip();
 
   public:
   can_ip_status_e create_UDP_socket(can_IPv4 ip, uint32_t port);
