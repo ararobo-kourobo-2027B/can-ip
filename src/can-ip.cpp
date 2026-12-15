@@ -21,7 +21,7 @@ static can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t 
 
 can_ip_status_e init() {
   uint8_t frame_type;
-  CAN_IP_FilterTypeDef filter;
+  CAN_IP_FilterTypeDef filter{};
 
   for (uint8_t i = 0; i < CAN_IP_MAX_BUS; i++) {
 
@@ -32,14 +32,14 @@ can_ip_status_e init() {
 
       if (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_CLASSIC) {
         filter.IdType = CAN_IP_STANDARD_ID;
-        frame_type    = CAN_IP_CC_CAN;
+        frame_type    = CAN_IP_CC_CAN_MODE;
         // 11bit cc can standart id
       } else if (
           (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_FD_BRS) ||
           (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_FD_NO_BRS)
       ) {
         filter.IdType = CAN_IP_EXTENDED_ID;
-        frame_type    = CAN_IP_FD_CAN;
+        frame_type    = CAN_IP_FD_CAN_MODE;
         // 29bit fd can extended id
       } else {
         return CAN_IP_ERROR;
@@ -86,38 +86,51 @@ can_ip_status_e init() {
       }
 
       CAN_IP_ConfigGlobalFilter(
-          can_ip_bus[i], FDCAN_REJECT, FDCAN_REJECT, FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE
+          can_ip_bus[i], CAN_IP_REJECT, CAN_IP_REJECT, CAN_IP_REJECT_REMOTE, CAN_IP_REJECT_REMOTE
       );
-      //
+      // discard unassigned IDs
 
       if (can_fifo[i] == fifo0) {
-        CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], FDCAN_RX_FIFO0, FDCAN_RX_FIFO_OVERWRITE);
-        CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], FDCAN_TIMEOUT_RX_FIFO0, 1000);
+        CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO0, CAN_IP_RX_FIFO_OVERWRITE);
+        // rxbuffer overwrite
+        CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO0, 10000);
+        // timeout over 100hz
       } else if (can_fifo[i] == fifo1) {
-        CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], FDCAN_RX_FIFO1, FDCAN_RX_FIFO_OVERWRITE);
-        CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], FDCAN_TIMEOUT_RX_FIFO1, 1000);
+        CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO1, CAN_IP_RX_FIFO_OVERWRITE);
+        // rxbuffer overwrite
+        CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO1, 10000);
+        // timeout over 100hz
       }
       CAN_IP_EnableTimeoutCounter(can_ip_bus[i]);
+      // enable timeout counter
 
-      CAN_IP_ConfigTimestampCounter(can_ip_bus[i], FDCAN_TIMESTAMP_PRESC_1);
-      CAN_IP_EnableTimestampCounter(can_ip_bus[i], FDCAN_TIMESTAMP_INTERNAL);
+      CAN_IP_ConfigTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_PRESC_1);
+      // settings timestamp prescaler 1
+      CAN_IP_EnableTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_INTERNAL);
+      // enable timestamp counter
 
       // HAL_FDCAN_ConfigTxDelayCompensation(can_ip_bus[i], TDC_OFFSET, 0);
 
       CAN_IP_Start(can_ip_bus[i]);
+      // start can
 
-      CAN_IP_ActivateNotification(can_ip_bus[i], FDCAN_IT_TIMEOUT_OCCURRED, 0);
-      CAN_IP_ActivateNotification(can_ip_bus[i], FDCAN_IT_TIMESTAMP_WRAPAROUND, 0);
-      CAN_IP_ActivateNotification(can_ip_bus[i], FDCAN_IT_TX_EVT_FIFO_NEW_DATA, 0);
+      CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMEOUT_OCCURRED, 0);
+      // timeout event
+      CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMESTAMP_WRAPAROUND, 0);
+      // over timestamp counter event
+      CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TX_EVT_FIFO_NEW_DATA, 0);
+      // tx fifo new data event
 
       if (can_fifo[i] == fifo0) {
         CAN_IP_ActivateNotification(
-            can_ip_bus[i], FDCAN_IT_RX_FIFO0_NEW_MESSAGE | FDCAN_IT_RX_FIFO0_MESSAGE_LOST, 0
+            can_ip_bus[i], CAN_IP_IT_RX_FIFO0_NEW_MESSAGE | CAN_IP_IT_RX_FIFO0_MESSAGE_LOST, 0
         );
+        // rx fifo new data and lost data event
       } else if (can_fifo[i] == fifo1) {
         CAN_IP_ActivateNotification(
-            can_ip_bus[i], FDCAN_IT_RX_FIFO1_NEW_MESSAGE | FDCAN_IT_RX_FIFO1_MESSAGE_LOST, 0
+            can_ip_bus[i], CAN_IP_IT_RX_FIFO1_NEW_MESSAGE | CAN_IP_IT_RX_FIFO1_MESSAGE_LOST, 0
         );
+        // rx fifo new data and lost data event
       } else {
         return CAN_IP_ERROR;
       }
@@ -147,12 +160,12 @@ can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo) {
 can_ip_status_e setting_stop_transmit_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type) {
   filter->FilterIndex = CAN_IP_STOP_TX_FILTERINDEX;
   // Filter index number
-  if (frame_type == CAN_IP_CC_CAN) {
+  if (frame_type == CAN_IP_CC_CAN_MODE) {
     filter->FilterID2 = CAN_IP_CC_ID_STOP_TRANSMIT_MASK;
     // FilterID2 is mask
     filter->FilterID1 = (1 << CAN_IP_CC_ID_STOP_TRANSMIT);
     // FilterID1 is target
-  } else if (frame_type == CAN_IP_FD_CAN) {
+  } else if (frame_type == CAN_IP_FD_CAN_MODE) {
     filter->FilterID2 = CAN_IP_FD_ID_STOP_TRANSMIT_MASK;
     // FilterID2 is mask
     filter->FilterID1 = (1 << CAN_IP_FD_ID_STOP_TRANSMIT);
@@ -168,12 +181,12 @@ can_ip_status_e setting_stop_transmit_id(CAN_IP_FilterTypeDef *filter, uint8_t f
 can_ip_status_e setting_init_packet_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type) {
   filter->FilterIndex = CAN_IP_INIT_PACKET_FILTERINDEX;
   // Filter index number
-  if (frame_type == CAN_IP_CC_CAN) {
+  if (frame_type == CAN_IP_CC_CAN_MODE) {
     filter->FilterID2 = CAN_IP_CC_ID_INIT_PACKET_MASK;
     // FilterID2 is mask
     filter->FilterID1 = (1 << CAN_IP_CC_ID_INIT_PACKET);
     // FilterID1 is target
-  } else if (frame_type == CAN_IP_FD_CAN) {
+  } else if (frame_type == CAN_IP_FD_CAN_MODE) {
     filter->FilterID2 = CAN_IP_FD_ID_INIT_PACKET_MASK;
     // FilterID2 is mask
     filter->FilterID1 = (1 << CAN_IP_FD_ID_INIT_PACKET);
@@ -189,15 +202,15 @@ can_ip_status_e setting_init_packet_id(CAN_IP_FilterTypeDef *filter, uint8_t fra
 can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type) {
   filter->FilterIndex = CAN_IP_PROTOCOL_DEFAULT_FILTERINDEX;
   // Filter index number
-  if (frame_type == CAN_IP_CC_CAN) {
+  if (frame_type == CAN_IP_CC_CAN_MODE) {
     filter->FilterID2 = CAN_IP_CC_ID_STOP_TRANSMIT_MASK | CAN_IP_CC_ID_INIT_PACKET_MASK;
     // FilterID2 is mask
-    filter->FilterID1 = ~(CAN_IP_CC_ID_STOP_TRANSMIT_MASK | CAN_IP_CC_ID_INIT_PACKET_MASK);
+    filter->FilterID1 = 0;
     // FilterID1 is target
-  } else if (frame_type == CAN_IP_FD_CAN) {
+  } else if (frame_type == CAN_IP_FD_CAN_MODE) {
     filter->FilterID2 = CAN_IP_FD_ID_STOP_TRANSMIT_MASK | CAN_IP_FD_ID_INIT_PACKET_MASK;
     // FilterID2 is mask
-    filter->FilterID1 = ~(CAN_IP_FD_ID_STOP_TRANSMIT_MASK | CAN_IP_FD_ID_INIT_PACKET_MASK);
+    filter->FilterID1 = 0;
     // FilterID1 is target
   } else {
     return CAN_IP_ERROR;
@@ -207,12 +220,11 @@ can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_t
   return CAN_IP_SUCCESS;
 }
 
-CAN_IP_HandleType *present_bus(uint8_t count_nummber) {
-  if (count_nummber > 3) {
+CAN_IP_HandleType *present_bus(uint8_t count_number) {
+  if (count_number >= CAN_IP_MAX_BUS) {
     return nullptr;
   }
-
-  return can_ip_bus[count_nummber];
+  return can_ip_bus[count_number];
 }
 
 }; // namespace can_ip

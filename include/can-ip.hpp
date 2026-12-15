@@ -13,7 +13,13 @@
 
 #include "can-ip-config.hpp"
 #include "can-ip-def.hpp"
+#include "main.h"
+
+#ifdef FDCAN1
 #include "fdcan.h"
+#else
+#include "can.h"
+#endif
 
 namespace can_ip {
 extern CAN_IP_HandleType *can_ip_bus[CAN_IP_MAX_BUS];

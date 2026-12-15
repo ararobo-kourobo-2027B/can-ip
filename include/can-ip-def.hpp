@@ -14,7 +14,11 @@
 #include "main.h"
 #include <cstdint>
 
-#define IPv4_ADDR(ip0, ip1, ip2, ip3) ((ip0 << 24) | (ip1 << 16) | (ip2 << 8) | (ip3))
+namespace can_ip {
+constexpr uint32_t IPv4_ADDR(uint8_t ip0, uint8_t ip1, uint8_t ip2, uint8_t ip3) {
+  return (ip0 << 24) | (ip1 << 16) | (ip2 << 8) | (ip3);
+}
+} // namespace can_ip
 
 #ifdef FDCAN1
 #define CAN_IP_HandleType         FDCAN_HandleTypeDef
@@ -36,23 +40,39 @@
 #define CAN_IP_GetTxFifoFreeLevel     HAL_FDCAN_GetTxFifoFreeLevel
 #define CAN_IP_AddMessageToTxFifoQ    HAL_FDCAN_AddMessageToTxFifoQ
 
-#define CAN_IP_FILTER_MASK          FDCAN_FILTER_MASK
-#define CAN_IP_FRAME_CLASSIC        FDCAN_FRAME_CLASSIC
-#define CAN_IP_STANDARD_ID          FDCAN_STANDARD_ID
-#define CAN_IP_FRAME_FD_BRS         FDCAN_FRAME_FD_BRS
-#define CAN_IP_FRAME_FD_NO_BRS      FDCAN_FRAME_FD_NO_BRS
-#define CAN_IP_EXTENDED_ID          FDCAN_EXTENDED_ID
-#define CAN_IP_FILTER_TO_RXFIFO0_HP FDCAN_FILTER_TO_RXFIFO0_HP
-#define CAN_IP_FILTER_TO_RXFIFO1_HP FDCAN_FILTER_TO_RXFIFO1_HP
-#define CAN_IP_FILTER_TO_RXFIFO0    FDCAN_FILTER_TO_RXFIFO0
-#define CAN_IP_FILTER_TO_RXFIFO1    FDCAN_FILTER_TO_RXFIFO1
-#define CAN_IP_CLASSIC_CAN          FDCAN_CLASSIC_CAN
-#define CAN_IP_FD_CAN               FDCAN_FD_CAN
-#define CAN_IP_DATA_FRAME           FDCAN_DATA_FRAME
-#define CAN_IP_REMOTE_FRAME         FDCAN_REMOTE_FRAME
-#define CAN_IP_ESI_ACTIVE           FDCAN_ESI_ACTIVE
-#define CAN_IP_BRS_ON               FDCAN_BRS_ON
-#define CAN_IP_STORE_TX_EVENTS      FDCAN_STORE_TX_EVENTS
+#define CAN_IP_FILTER_MASK              FDCAN_FILTER_MASK
+#define CAN_IP_FRAME_CLASSIC            FDCAN_FRAME_CLASSIC
+#define CAN_IP_STANDARD_ID              FDCAN_STANDARD_ID
+#define CAN_IP_FRAME_FD_BRS             FDCAN_FRAME_FD_BRS
+#define CAN_IP_FRAME_FD_NO_BRS          FDCAN_FRAME_FD_NO_BRS
+#define CAN_IP_EXTENDED_ID              FDCAN_EXTENDED_ID
+#define CAN_IP_FILTER_TO_RXFIFO0_HP     FDCAN_FILTER_TO_RXFIFO0_HP
+#define CAN_IP_FILTER_TO_RXFIFO1_HP     FDCAN_FILTER_TO_RXFIFO1_HP
+#define CAN_IP_FILTER_TO_RXFIFO0        FDCAN_FILTER_TO_RXFIFO0
+#define CAN_IP_FILTER_TO_RXFIFO1        FDCAN_FILTER_TO_RXFIFO1
+#define CAN_IP_CLASSIC_CAN              FDCAN_CLASSIC_CAN
+#define CAN_IP_FD_CAN                   FDCAN_FD_CAN
+#define CAN_IP_DATA_FRAME               FDCAN_DATA_FRAME
+#define CAN_IP_REMOTE_FRAME             FDCAN_REMOTE_FRAME
+#define CAN_IP_ESI_ACTIVE               FDCAN_ESI_ACTIVE
+#define CAN_IP_BRS_ON                   FDCAN_BRS_ON
+#define CAN_IP_STORE_TX_EVENTS          FDCAN_STORE_TX_EVENTS
+#define CAN_IP_REJECT                   FDCAN_REJECT
+#define CAN_IP_REJECT_REMOTE            FDCAN_REJECT_REMOTE
+#define CAN_IP_RX_FIFO0                 FDCAN_RX_FIFO0
+#define CAN_IP_RX_FIFO1                 FDCAN_RX_FIFO1
+#define CAN_IP_RX_FIFO_OVERWRITE        FDCAN_RX_FIFO_OVERWRITE
+#define CAN_IP_TIMEOUT_RX_FIFO0         FDCAN_TIMEOUT_RX_FIFO0
+#define CAN_IP_TIMEOUT_RX_FIFO1         FDCAN_TIMEOUT_RX_FIFO1
+#define CAN_IP_TIMESTAMP_PRESC_1        FDCAN_TIMESTAMP_PRESC_1
+#define CAN_IP_TIMESTAMP_INTERNAL       FDCAN_TIMESTAMP_INTERNAL
+#define CAN_IP_IT_TIMEOUT_OCCURRED      FDCAN_IT_TIMEOUT_OCCURRED
+#define CAN_IP_IT_TIMESTAMP_WRAPAROUND  FDCAN_IT_TIMESTAMP_WRAPAROUND
+#define CAN_IP_IT_TX_EVT_FIFO_NEW_DATA  FDCAN_IT_TX_EVT_FIFO_NEW_DATA
+#define CAN_IP_IT_RX_FIFO0_NEW_MESSAGE  FDCAN_IT_RX_FIFO0_NEW_MESSAGE
+#define CAN_IP_IT_RX_FIFO1_NEW_MESSAGE  FDCAN_IT_RX_FIFO1_NEW_MESSAGE
+#define CAN_IP_IT_RX_FIFO0_MESSAGE_LOST FDCAN_IT_RX_FIFO0_MESSAGE_LOST
+#define CAN_IP_IT_RX_FIFO1_MESSAGE_LOST FDCAN_IT_RX_FIFO1_MESSAGE_LOST
 
 #else
 #define CAN_IP_HandleType         CAN_HandleTypeDef
@@ -66,8 +86,8 @@
 #define CAN_IP_FILTER_MASK CAN_FILTER_MASK
 #endif
 
-#define CAN_IP_CC_CAN 0x00
-#define CAN_IP_FD_CAN 0x01
+#define CAN_IP_CC_CAN_MODE 0x00
+#define CAN_IP_FD_CAN_MODE 0x01
 
 #define CAN_IP_MAX_BUS 3
 
@@ -75,12 +95,13 @@
 #define CAN_IP_INIT_PACKET_FILTERINDEX      1
 #define CAN_IP_PROTOCOL_DEFAULT_FILTERINDEX 2
 
-#define DATA_TQ                                                                                    \
-  1000.0f / (float)(can_ip_bus[i]->Init.DataTimeSeg1 + can_ip_bus[i]->Init.DataTimeSeg2 + 1)
-
-#define TDC_OFFSET uint8_t(300.0f / DATA_TQ)
-
 namespace can_ip {
+
+uint8_t TDC_OFFSET(const CAN_IP_HandleType *can_bus) {
+  return (uint8_t)(300.0f / (1000.0f / (float)(can_bus->Init.DataTimeSeg1 +
+                                               can_bus->Init.DataTimeSeg2 + 1.0f)));
+}
+
 enum can_ip_status_e : uint8_t {
   CAN_IP_SUCCESS,
   CAN_IP_ERROR,

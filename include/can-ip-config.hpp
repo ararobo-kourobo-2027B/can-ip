@@ -14,6 +14,7 @@
 #include "can-ip-def.hpp"
 #include "main.h"
 
+#define IPv4_DEFAULT_IP    192, 168, 0, 0
 #define STATIC_IPv4_SERVER 192, 168, 0, 1
 
 #define STATIC_ESP_CAN_ID
@@ -55,17 +56,17 @@
 #define CAN_IP_ID_UDP           0b1
 #define CAN_IP_ID_PROTOCPL_MASK 0b1
 #define CAN_IP_ID_IP            1
-#define CAN_IP_ID_IP_MASK       0xFF << CAN_IP_ID_IP
+#define CAN_IP_ID_IP_MASK       (uint32_t)(0xFF << CAN_IP_ID_IP)
 
 #define CAN_IP_FD_ID_PORT               9
-#define CAN_IP_FD_ID_PORT_MASK          0xFFFF << CAN_IP_FD_ID_PORT
+#define CAN_IP_FD_ID_PORT_MASK          (uint32_t)(0xFFFF << CAN_IP_FD_ID_PORT)
 #define CAN_IP_FD_ID_STOP_TRANSMIT      25
-#define CAN_IP_FD_ID_STOP_TRANSMIT_MASK 0x1 << CAN_IP_FD_ID_STOP_TRANSMIT
+#define CAN_IP_FD_ID_STOP_TRANSMIT_MASK (uint32_t)(0x1 << CAN_IP_FD_ID_STOP_TRANSMIT)
 #define CAN_IP_FD_ID_INIT_PACKET        26
-#define CAN_IP_FD_ID_INIT_PACKET_MASK   0x1 << CAN_IP_FD_ID_INIT_PACKET
+#define CAN_IP_FD_ID_INIT_PACKET_MASK   (uint32_t)(0x1 << CAN_IP_FD_ID_INIT_PACKET)
 // FDCAN ID
 #define CAN_IP_CC_ID_STOP_TRANSMIT      9
-#define CAN_IP_CC_ID_STOP_TRANSMIT_MASK 0x1 << CAN_IP_CC_ID_STOP_TRANSMIT
+#define CAN_IP_CC_ID_STOP_TRANSMIT_MASK (uint32_t)(0x1 << CAN_IP_CC_ID_STOP_TRANSMIT)
 #define CAN_IP_CC_ID_INIT_PACKET        10
-#define CAN_IP_CC_ID_INIT_PACKET_MASK   0x1 << CAN_IP_CC_ID_INIT_PACKET
+#define CAN_IP_CC_ID_INIT_PACKET_MASK   (uint32_t)(0x1 << CAN_IP_CC_ID_INIT_PACKET)
 // Classic CAN ID

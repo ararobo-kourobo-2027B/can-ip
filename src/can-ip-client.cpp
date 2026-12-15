@@ -18,6 +18,10 @@ namespace can_ip {
 can_ip_status_e ip_client::send() {
   CAN_IP_TxHeaderTypeDef txheader;
 
+  if (can_bus == nullptr) {
+    return CAN_IP_ERROR;
+  }
+
   if (CAN_IP_GetTxFifoFreeLevel(can_bus) == 0) {
     return CAN_IP_ERROR;
     // over tx buffer
@@ -54,10 +58,15 @@ can_ip_status_e ip_client::send() {
   return CAN_IP_SUCCESS;
 }
 
-can_ip_status_e ip_client::wait_receive() {}
+can_ip_status_e ip_client::wait_receive() {
+  can_ip_status_e status = CAN_IP_SUCCESS;
 
-uint8_t ip_client::dlc_table(uint8_t len) {
-  if ((len >= FDCAN_DLC_BYTES_0) || (len <= FDCAN_DLC_BYTES_8))
+  return status;
+}
+
+uint16_t ip_client::dlc_table(uint8_t len) {
+#ifdef FDCAN1
+  if ((len >= FDCAN_DLC_BYTES_0) && (len <= FDCAN_DLC_BYTES_8))
     return len;
 
   if (len <= FDCAN_DLC_BYTES_12)
@@ -79,6 +88,13 @@ uint8_t ip_client::dlc_table(uint8_t len) {
     return FDCAN_DLC_BYTES_48;
 
   return FDCAN_DLC_BYTES_64;
+#else
+  if (len <= FDCAN_DLC_BYTES_8) {
+    return len;
+  } else {
+    return FDCAN_DLC_BYTES_8;
+  }
+#endif
 }
 
 can_ip_status_e ip_client::init() {
@@ -87,12 +103,12 @@ can_ip_status_e ip_client::init() {
   return status;
 }
 
-void ip_client::get_my_bus(CAN_IP_HandleType *present_can_bus) {
+void ip_client::set_my_bus(CAN_IP_HandleType *present_can_bus) {
   can_bus = present_can_bus;
 }
 
-can_IPv4 ip_client::set_my_ip() {
-  can_IPv4 ip = {196, 182, 0, 0};
+can_IPv4 ip_client::get_my_ip() {
+  can_IPv4 ip = {IPv4_DEFAULT_IP};
 
   return ip;
 }
