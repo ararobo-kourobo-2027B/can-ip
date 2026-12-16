@@ -19,22 +19,22 @@
 
 #define STATIC_ESP_CAN_ID
 
-#define IPv4_SUBNETMASK IPv4_ADDR(255, 255, 255, 00)
+#define IPv4_SUBNETMASK IPv4_ADDR(255, 255, 255, 0)
 
-#define IP_STACK_MEM_POOL_SIZE  4096
-#define PACKET_MEM_POOL_SIZE    1024
-#define ARP_CACHE_MEM_POOL_SIZE 1024
+constexpr uint32_t IP_STACK_MEM_POOL_SIZE  = 4096;
+constexpr uint32_t PACKET_MEM_POOL_SIZE    = 1024;
+constexpr uint32_t ARP_CACHE_MEM_POOL_SIZE = 1024;
 
 #ifdef FDCAN1
-#define PAYLOAD_SIZE 64
-#define QUEUE_SIZE   64
+constexpr uint32_t PAYLOAD_SIZE = 64;
+constexpr uint32_t QUEUE_SIZE   = 64;
 #else
 #define PAYLOAD_SIZE 8
 #define QUEUE_SIZE   8
 #endif
 
-#define CAN_IP_ACK 0x0808
-#define CAN_IP_NAK 0x8080
+constexpr uint32_t CAN_IP_ACK = 0x0808;
+constexpr uint32_t CAN_IP_NAK = 0x8080;
 
 /*
     11bit
@@ -52,21 +52,21 @@
 
 */
 
-#define CAN_IP_ID_TCP           0b0
-#define CAN_IP_ID_UDP           0b1
-#define CAN_IP_ID_PROTOCPL_MASK 0b1
-#define CAN_IP_ID_IP            1
-#define CAN_IP_ID_IP_MASK       (uint32_t)(0xFF << CAN_IP_ID_IP)
+constexpr uint32_t CAN_IP_ID_TCP           = 0b0;
+constexpr uint32_t CAN_IP_ID_UDP           = 0b1;
+constexpr uint32_t CAN_IP_ID_PROTOCOL_MASK = 0b1;
+constexpr uint32_t CAN_IP_ID_IP            = 1;
+constexpr uint32_t CAN_IP_ID_IP_MASK       = (uint32_t)(0xFF << CAN_IP_ID_IP);
 
-#define CAN_IP_FD_ID_PORT               9
-#define CAN_IP_FD_ID_PORT_MASK          (uint32_t)(0xFFFF << CAN_IP_FD_ID_PORT)
-#define CAN_IP_FD_ID_STOP_TRANSMIT      25
-#define CAN_IP_FD_ID_STOP_TRANSMIT_MASK (uint32_t)(0x1 << CAN_IP_FD_ID_STOP_TRANSMIT)
-#define CAN_IP_FD_ID_INIT_PACKET        26
-#define CAN_IP_FD_ID_INIT_PACKET_MASK   (uint32_t)(0x1 << CAN_IP_FD_ID_INIT_PACKET)
+constexpr uint32_t CAN_IP_FD_ID_PORT               = 9;
+constexpr uint32_t CAN_IP_FD_ID_PORT_MASK          = (uint32_t)(0xFFFF << CAN_IP_FD_ID_PORT);
+constexpr uint32_t CAN_IP_FD_ID_STOP_TRANSMIT      = 25;
+constexpr uint32_t CAN_IP_FD_ID_STOP_TRANSMIT_MASK = (uint32_t)(0x1 << CAN_IP_FD_ID_STOP_TRANSMIT);
+constexpr uint32_t CAN_IP_FD_ID_INIT_PACKET        = 26;
+constexpr uint32_t CAN_IP_FD_ID_INIT_PACKET_MASK   = (uint32_t)(0x1 << CAN_IP_FD_ID_INIT_PACKET);
 // FDCAN ID
-#define CAN_IP_CC_ID_STOP_TRANSMIT      9
-#define CAN_IP_CC_ID_STOP_TRANSMIT_MASK (uint32_t)(0x1 << CAN_IP_CC_ID_STOP_TRANSMIT)
-#define CAN_IP_CC_ID_INIT_PACKET        10
-#define CAN_IP_CC_ID_INIT_PACKET_MASK   (uint32_t)(0x1 << CAN_IP_CC_ID_INIT_PACKET)
+constexpr uint32_t CAN_IP_CC_ID_STOP_TRANSMIT      = 9;
+constexpr uint32_t CAN_IP_CC_ID_STOP_TRANSMIT_MASK = (uint32_t)(0x1 << CAN_IP_CC_ID_STOP_TRANSMIT);
+constexpr uint32_t CAN_IP_CC_ID_INIT_PACKET        = 10;
+constexpr uint32_t CAN_IP_CC_ID_INIT_PACKET_MASK   = (uint32_t)(0x1 << CAN_IP_CC_ID_INIT_PACKET);
 // Classic CAN ID

@@ -12,23 +12,23 @@
 #pragma once
 
 #include "can-ip-client-config.hpp"
-#include "can-ip.hpp"
+#include "can-ip-config.hpp"
+#include "can-ip-def.hpp"
 
 #include "nx_api.h"
 
 namespace can_ip {
 class ip_client {
-  protected:
-  CAN_IP_HandleType *can_bus = nullptr;
-  uint32_t frame_id{};
-  uint8_t frame_data[64]{};
-  uint8_t frame_size{};
-  bool request_frame{};
+  private:
+  __ALIGN_BEGIN UCHAR cpc_byte_pool_buffer[CPC_APP_MEM_POOL_SIZE] __ALIGN_END;
+  TX_BYTE_POOL cpc_app_byte_pool;
+  TX_THREAD can_ip_Thread;
 
-  protected:
-  can_ip_status_e send();
-  can_ip_status_e wait_receive();
-  uint16_t dlc_table(uint8_t len);
+  const uint32_t CPC_APP_STACK_SIZE                  = 2048;
+  const uint32_t CPC_APP_THREAD_PRIO                 = 9;
+  const uint32_t CPC_APP_THREAD_PREEMPTION_THRESHOLD = CPC_APP_THREAD_PRIO;
+  const uint32_t CPC_APP_THREAD_TIME_SLICE           = TX_NO_TIME_SLICE;
+  const uint32_t CPC_APP_THREAD_AUTO_START           = TX_AUTO_START;
 
   public:
   can_ip_status_e init();

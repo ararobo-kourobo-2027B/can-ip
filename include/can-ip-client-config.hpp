@@ -11,10 +11,13 @@
 
 #pragma once
 
+#include "stm32g4xx.h"
 #include <cstdint>
 
 namespace can_ip {
 
-#define CAN_IP_CLIENT_DEFAULT_PORT 50000
+constexpr uint32_t CAN_IP_CLIENT_DEFAULT_PORT = 50000;
+constexpr uint32_t CPC_APP_MEM_POOL_SIZE      = 4096;
+// can ip client
 
 } // namespace can_ip
