@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include "stm32g4xx.h"
+#include "main.h"
 #include <cstdint>
 
 namespace can_ip {

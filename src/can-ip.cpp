@@ -235,9 +235,26 @@ CAN_IP_HandleType *present_bus(uint8_t count_number) {
   return can_ip_bus[count_number];
 }
 
+__weak void client_TimeoutOccurredCallback(CAN_IP_HandleType *hfdcan) {}
+__weak void client_TxEventFifoCallback(CAN_IP_HandleType *hfdcan, uint32_t TxEventFifoITs) {}
+__weak void client_RxFifo0Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo0ITs) {}
+__weak void client_RxFifo1Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo1ITs) {}
+__weak void client_TxBufferCompleteCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes) {}
+__weak void client_TxBufferAbortCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes) {}
+__weak void client_HighPriorityMessageCallback(CAN_IP_HandleType *hfdcan) {}
+
+__weak void server_TimeoutOccurredCallback(CAN_IP_HandleType *hfdcan) {}
+__weak void server_TxEventFifoCallback(CAN_IP_HandleType *hfdcan, uint32_t TxEventFifoITs) {}
+__weak void server_RxFifo0Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo0ITs) {}
+__weak void server_RxFifo1Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo1ITs) {}
+__weak void server_TxBufferCompleteCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes) {}
+__weak void server_TxBufferAbortCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes) {}
+__weak void server_HighPriorityMessageCallback(CAN_IP_HandleType *hfdcan) {}
+
 }; // namespace can_ip
 
 extern "C" {
+#ifdef FDCAN1
 void HAL_FDCAN_TimestampWraparoundCallback(FDCAN_HandleTypeDef *hfdcan) {
   if ((hfdcan == can_ip::can_ip_bus[0]) || (hfdcan == can_ip::can_ip_bus[1]) ||
       (hfdcan == can_ip::can_ip_bus[2])) {
@@ -248,7 +265,7 @@ void HAL_FDCAN_TimestampWraparoundCallback(FDCAN_HandleTypeDef *hfdcan) {
 
 void HAL_FDCAN_TimeoutOccurredCallback(FDCAN_HandleTypeDef *hfdcan) {
   can_ip::client_TimeoutOccurredCallback(hfdcan);
-  can_ip::client_TimeoutOccurredCallback(hfdcan);
+  can_ip::server_TimeoutOccurredCallback(hfdcan);
   // timeout event
 }
 
@@ -287,4 +304,7 @@ void HAL_FDCAN_HighPriorityMessageCallback(FDCAN_HandleTypeDef *hfdcan) {
   can_ip::server_HighPriorityMessageCallback(hfdcan);
   // rx high priotiyu event
 }
+#else
+
+#endif
 }

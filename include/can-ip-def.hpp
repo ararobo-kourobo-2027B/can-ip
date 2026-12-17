@@ -16,16 +16,17 @@
 
 namespace can_ip {
 constexpr uint32_t IPv4_ADDR(uint8_t ip0, uint8_t ip1, uint8_t ip2, uint8_t ip3) {
-  return (ip0 << 24) | (ip1 << 16) | (ip2 << 8) | (ip3);
+  return (static_cast<uint32_t>(ip0) << 24) | (static_cast<uint32_t>(ip1) << 16) |
+         (static_cast<uint32_t>(ip2) << 8) | static_cast<uint32_t>(ip3);
 }
 } // namespace can_ip
 
 #ifdef FDCAN1
-#define CAN_IP_HandleType         FDCAN_HandleTypeDef
-#define CAN_IP_FilterTypeDef      FDCAN_FilterTypeDef
-#define CAN_IP_TxHeaderTypeDef    FDCAN_TxHeaderTypeDef
-#define CAN_IP_RxHeaderTypeDef    FDCAN_RxHeaderTypeDef
-#define CAN_IP_TxEventFifoTypeDef FDCAN_TxEventFifoTypeDef
+using CAN_IP_HandleType         = FDCAN_HandleTypeDef;
+using CAN_IP_FilterTypeDef      = FDCAN_FilterTypeDef;
+using CAN_IP_TxHeaderTypeDef    = FDCAN_TxHeaderTypeDef;
+using CAN_IP_RxHeaderTypeDef    = FDCAN_RxHeaderTypeDef;
+using CAN_IP_TxEventFifoTypeDef = FDCAN_TxEventFifoTypeDef;
 
 #define CAN_IP_ConfigFilter           HAL_FDCAN_ConfigFilter
 #define CAN_IP_ResetTimestampCounter  HAL_FDCAN_ResetTimestampCounter

@@ -10,8 +10,11 @@
  */
 
 #include "can-ip-client.hpp"
+#include "can-ip-config.hpp"
 #include "nx_api.h"
 #include "nx_packet.h"
+
+#include <cstdio>
 
 namespace can_ip {
 static TX_SEMAPHORE main_thread_sem;
@@ -21,7 +24,7 @@ static TX_SEMAPHORE default_packet_sem;
 
 static CAN_IP_HandleType *can_bus = nullptr;
 static uint32_t frame_id{};
-static uint8_t frame_data[64]{};
+static uint8_t frame_data[PAYLOAD_SIZE]{};
 static uint8_t frame_size{};
 static bool request_frame{};
 
@@ -93,7 +96,7 @@ can_ip_status_e wait_receive(uint16_t timeout) {
 
 uint32_t dlc_table(uint8_t len) {
 #ifdef FDCAN1
-  if ((len >= 0) && (len <= 8))
+  if (len <= 8)
     return len;
 
   if (len <= 12)
@@ -114,12 +117,12 @@ uint32_t dlc_table(uint8_t len) {
   if (len <= 48)
     return FDCAN_DLC_BYTES_48;
 
-  return 64;
+  return FDCAN_DLC_BYTES_64;
 #else
   if (len <= 8) {
     return len;
   } else {
-    return 8;
+    return CAN_DLC_BYTES_8;
   }
 #endif
 }
@@ -136,9 +139,8 @@ can_ip_status_e ip_client::init() {
     return CAN_IP_ERROR;
   } else {
 
-    if (tx_byte_allocate(
-            &cpc_app_byte_pool, (VOID **)&pointer, CPC_APP_MEM_POOL_SIZE, TX_NO_WAIT
-        ) != TX_SUCCESS) {
+    if (tx_byte_allocate(&cpc_app_byte_pool, (VOID **)&pointer, CPC_APP_STACK_SIZE, TX_NO_WAIT) !=
+        TX_SUCCESS) {
       printf("CPC pool allocate error\n");
       return CAN_IP_ERROR;
     }

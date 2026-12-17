@@ -19,7 +19,7 @@
 
 #define STATIC_ESP_CAN_ID
 
-#define IPv4_SUBNETMASK IPv4_ADDR(255, 255, 255, 0)
+constexpr uint32_t IPv4_SUBNETMASK = can_ip::IPv4_ADDR(255, 255, 255, 0);
 
 constexpr uint32_t IP_STACK_MEM_POOL_SIZE  = 4096;
 constexpr uint32_t PACKET_MEM_POOL_SIZE    = 1024;
@@ -29,8 +29,8 @@ constexpr uint32_t ARP_CACHE_MEM_POOL_SIZE = 1024;
 constexpr uint32_t PAYLOAD_SIZE = 64;
 constexpr uint32_t QUEUE_SIZE   = 64;
 #else
-#define PAYLOAD_SIZE 8
-#define QUEUE_SIZE   8
+constexpr uint32_t PAYLOAD_SIZE 8
+constexpr uint32_t QUEUE_SIZE   8
 #endif
 
 constexpr uint32_t CAN_IP_ACK = 0x0808;
