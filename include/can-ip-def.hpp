@@ -104,12 +104,12 @@ namespace can_ip {
 //                                                can_bus->Init.DataTimeSeg2 + 1.0f)));
 // }
 
-enum can_ip_status_e : uint8_t {
+enum class can_ip_status_e : uint8_t {
   CAN_IP_SUCCESS,
   CAN_IP_ERROR,
 };
 
-enum can_fifo_e : uint8_t {
+enum class can_fifo_e : uint8_t {
   fifo0,
   fifo1,
 };
@@ -133,4 +133,4 @@ struct can_TCP {
   uint16_t My_port;
 };
 
-}; // namespace can_ip
+} // namespace can_ip

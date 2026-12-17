@@ -17,6 +17,8 @@
 
 #include "nx_api.h"
 
+/* ip clientは一つのインスタンスを持つことを前提につくっており、
+   複数のインスタンスを作った場合このクラスは壊れる。 */
 namespace can_ip {
 class ip_client {
   private:
@@ -24,15 +26,8 @@ class ip_client {
   TX_BYTE_POOL cpc_app_byte_pool;
   TX_THREAD can_ip_Thread;
 
-  const uint32_t CPC_APP_STACK_SIZE                  = 2048;
-  const uint32_t CPC_APP_THREAD_PRIO                 = 9;
-  const uint32_t CPC_APP_THREAD_PREEMPTION_THRESHOLD = CPC_APP_THREAD_PRIO;
-  const uint32_t CPC_APP_THREAD_TIME_SLICE           = TX_NO_TIME_SLICE;
-  const uint32_t CPC_APP_THREAD_AUTO_START           = TX_AUTO_START;
-
   public:
-  can_ip_status_e init();
-  void set_my_bus(CAN_IP_HandleType *present_can_bus);
+  can_ip_status_e init(CAN_IP_HandleType *can_ip_bus);
 
   public:
   can_IPv4 get_my_ip();
@@ -45,7 +40,7 @@ class ip_client {
   // can_ip_status_e delete_TCP_socket();
 
   public:
-  can_ip_status_e write_data(uint8_t *data, uint8_t len);
+  can_ip_status_e write_data(const uint8_t *data, uint8_t len);
   can_ip_status_e send_socket(can_IPv4 ip, uint32_t port);
   can_ip_status_e receive_socket();
 };

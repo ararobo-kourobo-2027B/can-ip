@@ -30,20 +30,12 @@ can_ip_status_e init();
 can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo);
 CAN_IP_HandleType *present_bus(uint8_t count_nummber);
 
-void client_TimeoutOccurredCallback(CAN_IP_HandleType *hfdcan);
-void client_TxEventFifoCallback(CAN_IP_HandleType *hfdcan, uint32_t TxEventFifoITs);
-void client_RxFifo0Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo0ITs);
-void client_RxFifo1Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo1ITs);
-void client_TxBufferCompleteCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes);
-void client_TxBufferAbortCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes);
-void client_HighPriorityMessageCallback(CAN_IP_HandleType *hfdcan);
+void client_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus);
+void client_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs);
+void client_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs);
 
-void server_TimeoutOccurredCallback(CAN_IP_HandleType *hfdcan);
-void server_TxEventFifoCallback(CAN_IP_HandleType *hfdcan, uint32_t TxEventFifoITs);
-void server_RxFifo0Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo0ITs);
-void server_RxFifo1Callback(CAN_IP_HandleType *hfdcan, uint32_t RxFifo1ITs);
-void server_TxBufferCompleteCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes);
-void server_TxBufferAbortCallback(CAN_IP_HandleType *hfdcan, uint32_t BufferIndexes);
-void server_HighPriorityMessageCallback(CAN_IP_HandleType *hfdcan);
+void server_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus);
+void server_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs);
+void server_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs);
 
-}; // namespace can_ip
+} // namespace can_ip
