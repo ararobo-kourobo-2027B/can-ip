@@ -25,8 +25,9 @@
 namespace can_ip {
 extern CAN_IP_HandleType *can_ip_bus[CAN_IP_MAX_BUS];
 extern can_fifo_e can_fifo[CAN_IP_MAX_BUS];
+extern RNG_HandleTypeDef *rng;
 
-can_ip_status_e init();
+can_ip_status_e init(RNG_HandleTypeDef *hrng);
 can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo);
 CAN_IP_HandleType *present_bus(uint8_t count_nummber);
 

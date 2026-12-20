@@ -18,10 +18,7 @@
 
 namespace can_ip {
 static TX_SEMAPHORE main_thread_sem{};
-static TX_SEMAPHORE stop_transmit_sem{};
-static TX_SEMAPHORE init_packet_sem{};
 static bool timeout_flag{};
-static uint32_t MCU_UID[3]{};
 
 static CAN_IP_HandleType *can_bus = nullptr;
 static uint32_t frame_id{};
@@ -29,25 +26,22 @@ static uint8_t frame_data[PAYLOAD_SIZE]{};
 static uint8_t frame_size{};
 static bool request_frame{};
 
-static uint8_t rx_buffer[64]{};
-static CAN_IP_RxHeaderTypeDef rxheader{};
-
-constexpr uint32_t CPC_APP_STACK_SIZE                  = 2048;
-constexpr uint32_t CPC_APP_THREAD_PRIO                 = 9;
-constexpr uint32_t CPC_APP_THREAD_PREEMPTION_THRESHOLD = CPC_APP_THREAD_PRIO;
-constexpr uint32_t CPC_APP_THREAD_TIME_SLICE           = TX_NO_TIME_SLICE;
-constexpr uint32_t CPC_APP_THREAD_AUTO_START           = TX_AUTO_START;
+static constexpr uint32_t CPC_APP_STACK_SIZE                  = 2048;
+static constexpr uint32_t CPC_APP_THREAD_PRIO                 = 9;
+static constexpr uint32_t CPC_APP_THREAD_PREEMPTION_THRESHOLD = CPC_APP_THREAD_PRIO;
+static constexpr uint32_t CPC_APP_THREAD_TIME_SLICE           = TX_NO_TIME_SLICE;
+static constexpr uint32_t CPC_APP_THREAD_AUTO_START           = TX_AUTO_START;
 
 static TX_QUEUE rx_packet_queue{};
-constexpr uint32_t RX_PACKET_QUEUE_MSG_WORDS = TX_16_ULONG;
+static constexpr uint32_t RX_PACKET_QUEUE_MSG_WORDS = TX_16_ULONG;
 static ULONG rx_queue_memory[RX_PACKET_QUEUE_MSG_WORDS]{};
 
 static TX_QUEUE rx_filterindex_queue{};
-constexpr uint32_t RX_FILTERINDEX_QUEUE_MSG_WORDS = TX_1_ULONG;
+static constexpr uint32_t RX_FILTERINDEX_QUEUE_MSG_WORDS = TX_1_ULONG;
 static ULONG rx_filterindex_queue_memory[RX_FILTERINDEX_QUEUE_MSG_WORDS]{};
 
-static can_ip_status_e send();
-static uint8_t wait_receive(uint16_t timeout);
+static can_ip_status_e send(uint8_t *data, uint8_t len, bool frame);
+static uint8_t wait_receive(uint16_t timeout, uint8_t *data, uint8_t *len);
 static uint32_t dlc_table(uint8_t len);
 static VOID cpc_main_thread(ULONG thread_input);
 
@@ -62,8 +56,8 @@ VOID cpc_main_thread(ULONG thread_input) {
   };
 }
 
-can_ip_status_e send() {
-  CAN_IP_TxHeaderTypeDef txheader;
+can_ip_status_e send(uint8_t *data, uint8_t len, can_frame_e frame) {
+  static CAN_IP_TxHeaderTypeDef txheader;
 
   if (can_bus == nullptr) {
     return can_ip_status_e::CAN_IP_ERROR;
@@ -89,11 +83,13 @@ can_ip_status_e send() {
   } else {
     return can_ip_status_e::CAN_IP_ERROR;
   }
-  if (request_frame) {
-    txheader.TxFrameType = CAN_IP_REMOTE_FRAME;
-  } else {
+
+  if (frame == can_frame_e::DATA_FRAME) {
     txheader.TxFrameType = CAN_IP_DATA_FRAME;
+  } else {
+    txheader.TxFrameType = CAN_IP_REMOTE_FRAME;
   }
+
   txheader.DataLength          = dlc_table(frame_size);
   txheader.ErrorStateIndicator = CAN_IP_ESI_ACTIVE;
   txheader.TxEventFifoControl  = CAN_IP_STORE_TX_EVENTS;
@@ -106,12 +102,12 @@ can_ip_status_e send() {
   return can_ip_status_e::CAN_IP_SUCCESS;
 }
 
-uint8_t wait_receive(uint16_t timeout) {
+uint8_t wait_receive(uint16_t timeout, uint8_t *data, uint8_t *len) {
   if (tx_queue_receive(&rx_packet_queue, frame_data, timeout) != TX_SUCCESS) {
     return 0xFF;
   }
 
-  uint8_t filterindex{};
+  static uint8_t filterindex{};
   if (tx_queue_receive(&rx_filterindex_queue, &filterindex, 1) != TX_SUCCESS) {
     return 0xFF;
   }
@@ -122,10 +118,6 @@ uint8_t wait_receive(uint16_t timeout) {
 can_ip_status_e ip_client::init(CAN_IP_HandleType *can_ip_bus) {
   CHAR *pointer;
   can_bus = can_ip_bus;
-
-  MCU_UID[0] = HAL_GetUIDw0();
-  MCU_UID[1] = HAL_GetUIDw1();
-  MCU_UID[2] = HAL_GetUIDw2();
 
   if (tx_byte_pool_create(
           &cpc_app_byte_pool,
@@ -264,22 +256,32 @@ void client_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus) {
 }
 
 void client_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs) {
+  static uint8_t rx_buffer[64]{};
+  static CAN_IP_RxHeaderTypeDef rxheader{};
+
   if (can_ip_bus == can_ip::can_bus) {
-    HAL_FDCAN_GetRxMessage(can_ip::can_bus, FDCAN_RX_FIFO0, &can_ip::rxheader, can_ip::rx_buffer);
+    HAL_FDCAN_GetRxMessage(can_ip::can_bus, FDCAN_RX_FIFO0, &rxheader, rx_buffer);
+
     if (RxFifo0ITs == CAN_IP_IT_RX_FIFO0_NEW_MESSAGE) {
-      tx_queue_send(&can_ip::rx_packet_queue, can_ip::rx_buffer, 1);
-      tx_queue_send(&can_ip::rx_filterindex_queue, &can_ip::rxheader.FilterIndex, 1);
+      tx_queue_send(&can_ip::rx_packet_queue, rx_buffer, 1);
+      tx_queue_send(&can_ip::rx_filterindex_queue, &rxheader.FilterIndex, 1);
+
     } else if (RxFifo0ITs == CAN_IP_IT_RX_FIFO0_MESSAGE_LOST) {
     }
   }
 }
 
 void client_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs) {
+  static uint8_t rx_buffer[64]{};
+  static CAN_IP_RxHeaderTypeDef rxheader{};
+
   if (can_ip_bus == can_ip::can_bus) {
-    HAL_FDCAN_GetRxMessage(can_ip::can_bus, FDCAN_RX_FIFO1, &can_ip::rxheader, can_ip::rx_buffer);
+    HAL_FDCAN_GetRxMessage(can_ip::can_bus, FDCAN_RX_FIFO1, &rxheader, rx_buffer);
+
     if (RxFifo1ITs == CAN_IP_IT_RX_FIFO1_NEW_MESSAGE) {
-      tx_queue_send(&can_ip::rx_packet_queue, can_ip::rx_buffer, 1);
-      tx_queue_send(&can_ip::rx_filterindex_queue, &can_ip::rxheader.FilterIndex, 1);
+      tx_queue_send(&can_ip::rx_packet_queue, rx_buffer, 1);
+      tx_queue_send(&can_ip::rx_filterindex_queue, &rxheader.FilterIndex, 1);
+
     } else if (RxFifo1ITs == CAN_IP_IT_RX_FIFO1_MESSAGE_LOST) {
     }
   }

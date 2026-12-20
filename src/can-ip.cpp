@@ -14,11 +14,17 @@
 namespace can_ip {
 CAN_IP_HandleType *can_ip_bus[CAN_IP_MAX_BUS];
 can_fifo_e can_fifo[CAN_IP_MAX_BUS];
+RNG_HandleTypeDef *rng;
 
 static can_ip_status_e init_single_bus(uint8_t i);
 static can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type);
 
-can_ip_status_e init() {
+can_ip_status_e init(RNG_HandleTypeDef *hrng) {
+
+  if (hrng == NULL) {
+    return can_ip_status_e::CAN_IP_ERROR;
+  }
+  rng = hrng;
 
   for (uint8_t i = 0; i < CAN_IP_MAX_BUS; i++) {
 

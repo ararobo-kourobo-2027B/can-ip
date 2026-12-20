@@ -114,6 +114,11 @@ enum class can_fifo_e : uint8_t {
   fifo1,
 };
 
+enum class can_frame_e : bool {
+  DATA_FRAME,
+  REMOTE_FRAME,
+};
+
 struct can_IPv4 {
   uint8_t ip0;
   uint8_t ip1;
