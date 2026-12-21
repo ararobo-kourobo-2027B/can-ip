@@ -114,12 +114,12 @@ enum class can_fifo_e : uint8_t {
   fifo1,
 };
 
-enum class can_frame_e : bool {
-  DATA_FRAME,
-  REMOTE_FRAME,
+struct check_ip_frame_t {
+  uint8_t MAC[6];
+  uint16_t state;
 };
 
-struct can_IPv4 {
+struct can_IPv4_t {
   uint8_t ip0;
   uint8_t ip1;
   uint8_t ip2;
@@ -127,14 +127,14 @@ struct can_IPv4 {
 };
 
 struct can_UDP {
-  can_IPv4 Recipient_ip;
+  can_IPv4_t Recipient_ip;
   uint16_t Recipient_port;
 };
 
 struct can_TCP {
-  can_IPv4 Recipient_ip;
+  can_IPv4_t Recipient_ip;
   uint16_t Recipient_port;
-  can_IPv4 My_ip;
+  can_IPv4_t My_ip;
   uint16_t My_port;
 };
 

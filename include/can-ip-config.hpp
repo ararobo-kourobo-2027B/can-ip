@@ -16,6 +16,7 @@
 
 #define IPv4_DEFAULT_IP    192, 168, 0, 0
 #define STATIC_IPv4_SERVER 192, 168, 0, 1
+#define IPv4_ERROR_IP      255, 255, 255, 255
 
 #define STATIC_ESP_CAN_ID
 
@@ -29,7 +30,8 @@ constexpr uint32_t ARP_CACHE_MEM_POOL_SIZE = 1024;
 constexpr uint32_t PAYLOAD_SIZE = 64;
 constexpr uint32_t QUEUE_SIZE   = 64;
 #else
-constexpr uint32_t PAYLOAD_SIZE 8 constexpr uint32_t QUEUE_SIZE 8
+constexpr uint32_t PAYLOAD_SIZE = 8;
+constexpr uint32_t QUEUE_SIZE   = 8;
 #endif
 
 constexpr uint32_t CAN_IP_ACK = 0x0808;
@@ -39,11 +41,13 @@ constexpr uint32_t CAN_IP_NAK = 0x8080;
     11bit
     0bit        : TCP or UDP
     1~8bit      : ip
+    9bit        : my info
 
     29bit
     0bit        : TCP or UDP
     1~8bit      : ip
-    9~24bit     : port
+    9bit        : my info
+    10~25bit    : port
 
 */
 
@@ -51,10 +55,12 @@ constexpr uint32_t CAN_IP_ID_TCP           = 0b0;
 constexpr uint32_t CAN_IP_ID_UDP           = 0b1;
 constexpr uint32_t CAN_IP_ID_PROTOCOL_MASK = 0b1;
 constexpr uint32_t CAN_IP_ID_IP            = 1;
-constexpr uint32_t CAN_IP_ID_IP_MASK       = (uint32_t)(0xFF << CAN_IP_ID_IP);
+constexpr uint32_t CAN_IP_ID_IP_MASK       = static_cast<uint32_t>(0xFF << CAN_IP_ID_IP);
+constexpr uint32_t CAN_IP_ID_MY_INFO       = 9;
+constexpr uint32_t CAN_IP_ID_MY_INFO_MASK  = static_cast<uint32_t>(0b1 << CAN_IP_ID_MY_INFO);
 
-constexpr uint32_t CAN_IP_FD_ID_PORT      = 9;
-constexpr uint32_t CAN_IP_FD_ID_PORT_MASK = (uint32_t)(0xFFFF << CAN_IP_FD_ID_PORT);
+constexpr uint32_t CAN_IP_FD_ID_PORT      = 10;
+constexpr uint32_t CAN_IP_FD_ID_PORT_MASK = static_cast<uint32_t>(0xFFFF << CAN_IP_FD_ID_PORT);
 // FDCAN ID
 
 // Classic CAN ID

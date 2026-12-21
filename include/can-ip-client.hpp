@@ -30,18 +30,18 @@ class ip_client {
   can_ip_status_e init(CAN_IP_HandleType *can_ip_bus);
 
   public:
-  can_IPv4 get_my_ip();
+  can_IPv4_t get_my_ip();
 
   public:
-  can_ip_status_e create_UDP_socket(can_IPv4 ip, uint32_t port);
-  can_ip_status_e create_TCP_socket(can_IPv4 ip, uint32_t port);
+  can_ip_status_e create_UDP_socket(can_IPv4_t ip, uint32_t port);
+  can_ip_status_e create_TCP_socket(can_IPv4_t ip, uint32_t port);
 
   // can_ip_status_e delete_UDP_socket();
   // can_ip_status_e delete_TCP_socket();
 
   public:
   can_ip_status_e write_data(const uint8_t *data, uint8_t len);
-  can_ip_status_e send_socket(can_IPv4 ip, uint32_t port);
+  can_ip_status_e send_socket(can_IPv4_t ip, uint32_t port);
   can_ip_status_e receive_socket();
 };
 

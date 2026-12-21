@@ -43,37 +43,36 @@ can_ip_status_e init_single_bus(uint8_t i) {
   uint8_t frame_type;
   CAN_IP_FilterTypeDef filter{};
 
-  filter.FilterType = CAN_IP_FILTER_MASK;
-  // filter is mask type
+  filter.FilterType = CAN_IP_FILTER_MASK; // filter is mask type
 
   if (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_CLASSIC) {
     filter.IdType = CAN_IP_STANDARD_ID;
     frame_type    = CAN_IP_CC_CAN_MODE;
-    // 11bit cc can standart id
-  } else if (
+
+  } // 11bit cc can standart id
+  else if (
       (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_FD_BRS) ||
       (can_ip_bus[i]->Init.FrameFormat == CAN_IP_FRAME_FD_NO_BRS)
   ) {
     filter.IdType = CAN_IP_EXTENDED_ID;
     frame_type    = CAN_IP_FD_CAN_MODE;
-    // 29bit fd can extended id
-  } else {
+
+  } // 29bit fd can extended id
+  else {
     return can_ip_status_e::CAN_IP_ERROR;
-    // frameformat error
-  }
-  // select the id type to use
+  } // frameformat error
 
   if (can_fifo[i] == can_fifo_e::fifo0) {
     filter.FilterConfig = CAN_IP_FILTER_TO_RXFIFO0;
-    // bus number i use fifo0
-  } else if (can_fifo[i] == can_fifo_e::fifo1) {
+
+  } // bus number i use fifo0
+  else if (can_fifo[i] == can_fifo_e::fifo1) {
     filter.FilterConfig = CAN_IP_FILTER_TO_RXFIFO1;
-    // bus number i use fifo1
-  } else {
+
+  } // bus number i use fifo1
+  else {
     return can_ip_status_e::CAN_IP_ERROR;
-    // fifo value error
-  }
-  // select the fifo
+  } // fifo value error
 
   setting_default_id(&filter, frame_type);
   if (CAN_IP_ConfigFilter(can_ip_bus[i], &filter) != HAL_OK) {
@@ -88,20 +87,23 @@ can_ip_status_e init_single_bus(uint8_t i) {
   if (can_fifo[i] == can_fifo_e::fifo0) {
     CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO0, CAN_IP_RX_FIFO_OVERWRITE);
     // rxbuffer overwrite
+
     CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO0, 10000);
     // timeout over 100hz
+
   } else if (can_fifo[i] == can_fifo_e::fifo1) {
     CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO1, CAN_IP_RX_FIFO_OVERWRITE);
     // rxbuffer overwrite
+
     CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO1, 10000);
     // timeout over 100hz
   }
   CAN_IP_EnableTimeoutCounter(can_ip_bus[i]);
   // enable timeout counter
 
-  CAN_IP_ConfigTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_PRESC_1);
+  // CAN_IP_ConfigTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_PRESC_1);
   // settings timestamp prescaler 1
-  CAN_IP_EnableTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_INTERNAL);
+  // CAN_IP_EnableTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_INTERNAL);
   // enable timestamp counter
 
   // HAL_FDCAN_ConfigTxDelayCompensation(can_ip_bus[i], TDC_OFFSET, 0);
@@ -111,7 +113,8 @@ can_ip_status_e init_single_bus(uint8_t i) {
 
   CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMEOUT_OCCURRED, 0);
   // timeout event
-  CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMESTAMP_WRAPAROUND, 0);
+
+  // CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMESTAMP_WRAPAROUND, 0);
   // over timestamp counter event
 
   if (can_fifo[i] == can_fifo_e::fifo0) {
