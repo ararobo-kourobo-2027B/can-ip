@@ -14,10 +14,15 @@
 #include "can-ip-config.hpp"
 #include "can-ip-def.hpp"
 
+#include "nx_api.h"
+
 namespace can_ip {
 class ip_server {
   public:
-  can_ip_status_e set_ip();
+  can_ip_status_e add_bus(CAN_IP_HandleType *can_ip_bus);
+
+  public:
+  can_ip_status_e init();
 };
 
 } // namespace can_ip

@@ -126,16 +126,52 @@ struct can_IPv4_t {
   uint8_t ip3;
 };
 
-struct can_UDP {
+struct can_UDP_t {
   can_IPv4_t Recipient_ip;
   uint16_t Recipient_port;
 };
 
-struct can_TCP {
+struct can_TCP_t {
   can_IPv4_t Recipient_ip;
   uint16_t Recipient_port;
   can_IPv4_t My_ip;
   uint16_t My_port;
+};
+
+// 「どこ」: 物理位置やサブシステム（プロジェクトに合わせて増やす）
+enum class node_location_e : uint8_t {
+  UNKNOWN = 0x00,
+  CHASSIS = 0x01,
+  ARM     = 0x02,
+  HEAD    = 0x03,
+};
+
+enum class node_detail_e : uint8_t {
+  UNKNOWN,
+  FRONT,
+  FRONT_LEFT  = 0x04,
+  FRONT_RIGHT = 0x05,
+  REAR_LEFT   = 0x06,
+  REAR_RIGHT  = 0x07,
+};
+
+// 「どういう役割か」: 機能種別
+enum class node_role_e : uint8_t {
+  UNKNOWN     = 0x00,
+  SERVER      = 0x01,
+  MOTOR       = 0x02,
+  SERVO       = 0x03,
+  SENSOR_DIST = 0x04,
+  SENSOR_IMU  = 0x05,
+  ACTUATOR    = 0x06,
+  USER_IO     = 0x07,
+};
+
+struct node_descriptor_t {
+  node_location_e location;
+  node_detail_e detail;
+  node_role_e role;
+  uint8_t instance_id;
 };
 
 } // namespace can_ip

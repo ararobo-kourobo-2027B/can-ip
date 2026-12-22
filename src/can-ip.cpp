@@ -174,7 +174,11 @@ CAN_IP_HandleType *present_bus(uint8_t count_number) {
   if (count_number >= CAN_IP_MAX_BUS) {
     return nullptr;
   }
-  return can_ip_bus[count_number];
+  if (count_number == 0) {
+    return nullptr;
+  }
+
+  return can_ip_bus[count_number - 1];
 }
 
 __weak void client_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus) {}
