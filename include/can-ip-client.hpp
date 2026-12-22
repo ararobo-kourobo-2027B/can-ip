@@ -27,7 +27,7 @@ class ip_client {
   can_IPv4_t get_my_ip();
 
   public:
-  can_ip_status_e tell_my_info(uint8_t *my_info);
+  can_ip_status_e announce_my_info(node_descriptor_t my_info);
   // max data size 8 byte
 
   public:

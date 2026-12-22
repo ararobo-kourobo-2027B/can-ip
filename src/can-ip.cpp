@@ -19,6 +19,12 @@ RNG_HandleTypeDef *rng;
 static can_ip_status_e init_single_bus(uint8_t i);
 static can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type);
 
+/**
+ * @brief
+ *
+ * @param hrng
+ * @return can_ip_status_e
+ */
 can_ip_status_e init(RNG_HandleTypeDef *hrng) {
 
   if (hrng == NULL) {
@@ -39,6 +45,12 @@ can_ip_status_e init(RNG_HandleTypeDef *hrng) {
   return can_ip_status_e::CAN_IP_SUCCESS;
 }
 
+/**
+ * @brief
+ *
+ * @param i
+ * @return can_ip_status_e
+ */
 can_ip_status_e init_single_bus(uint8_t i) {
   uint8_t frame_type;
   CAN_IP_FilterTypeDef filter{};
@@ -118,14 +130,10 @@ can_ip_status_e init_single_bus(uint8_t i) {
   // over timestamp counter event
 
   if (can_fifo[i] == can_fifo_e::fifo0) {
-    CAN_IP_ActivateNotification(
-        can_ip_bus[i], CAN_IP_IT_RX_FIFO0_NEW_MESSAGE | CAN_IP_IT_RX_FIFO0_MESSAGE_LOST, 0
-    );
+    CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO0_NEW_MESSAGE, 0);
     // rx fifo new data and lost data event
   } else if (can_fifo[i] == can_fifo_e::fifo1) {
-    CAN_IP_ActivateNotification(
-        can_ip_bus[i], CAN_IP_IT_RX_FIFO1_NEW_MESSAGE | CAN_IP_IT_RX_FIFO1_MESSAGE_LOST, 0
-    );
+    CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO1_NEW_MESSAGE, 0);
     // rx fifo new data and lost data event
   } else {
     return can_ip_status_e::CAN_IP_ERROR;
@@ -134,6 +142,13 @@ can_ip_status_e init_single_bus(uint8_t i) {
   return can_ip_status_e::CAN_IP_SUCCESS;
 }
 
+/**
+ * @brief
+ *
+ * @param can_bus
+ * @param fifo
+ * @return can_ip_status_e
+ */
 can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo) {
   static uint8_t bus_count;
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
@@ -149,6 +164,13 @@ can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo) {
   return status;
 }
 
+/**
+ * @brief Set the ting default id object
+ *
+ * @param filter
+ * @param frame_type
+ * @return can_ip_status_e
+ */
 can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_type) {
   filter->FilterIndex = CAN_IP_PROTOCOL_DEFAULT_FILTERINDEX;
   // Filter index number
@@ -184,12 +206,10 @@ CAN_IP_HandleType *present_bus(uint8_t count_number) {
 __weak void client_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus) {}
 __weak void client_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs) {}
 __weak void client_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs) {}
-__weak void client_HighPriorityMessageCallback(CAN_IP_HandleType *can_ip_bus) {}
 
 __weak void server_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus) {}
 __weak void server_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs) {}
 __weak void server_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs) {}
-__weak void server_HighPriorityMessageCallback(CAN_IP_HandleType *can_ip_bus) {}
 
 } // namespace can_ip
 

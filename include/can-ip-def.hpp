@@ -91,11 +91,9 @@ constexpr uint32_t CAN_IP_IT_RX_FIFO1_MESSAGE_LOST = FDCAN_IT_RX_FIFO1_MESSAGE_L
 constexpr uint32_t CAN_IP_CC_CAN_MODE = 0x00;
 constexpr uint32_t CAN_IP_FD_CAN_MODE = 0x01;
 
-#define CAN_IP_MAX_BUS 3
+constexpr uint8_t CAN_IP_MAX_BUS = 3;
 
-constexpr uint32_t CAN_IP_STOP_TX_FILTERINDEX          = 0;
-constexpr uint32_t CAN_IP_INIT_PACKET_FILTERINDEX      = 1;
-constexpr uint32_t CAN_IP_PROTOCOL_DEFAULT_FILTERINDEX = 2;
+constexpr uint32_t CAN_IP_PROTOCOL_DEFAULT_FILTERINDEX = 0;
 
 namespace can_ip {
 
@@ -136,6 +134,10 @@ struct can_TCP_t {
   uint16_t Recipient_port;
   can_IPv4_t My_ip;
   uint16_t My_port;
+};
+
+enum class cmd_e : uint8_t {
+  MY_INFO,
 };
 
 // 「どこ」: 物理位置やサブシステム（プロジェクトに合わせて増やす）

@@ -45,7 +45,7 @@ static ULONG rx_queue_memory[RX_PACKET_QUEUE_MSG_WORDS]{};
 
 static TX_QUEUE rx_header_queue{};
 static constexpr uint32_t RX_HEADER_QUEUE_MSG_WORDS = TX_2_ULONG;
-static ULONG rx_filterindex_queue_memory[RX_HEADER_QUEUE_MSG_WORDS]{};
+static ULONG rx_header_queue_memory[RX_HEADER_QUEUE_MSG_WORDS]{};
 
 static can_ip_status_e send(uint8_t *data, uint8_t len, uint32_t id);
 static uint32_t wait_receive(uint8_t *data, uint32_t *id, uint16_t timeout);
@@ -53,6 +53,12 @@ static uint32_t dlc_table(uint8_t len);
 static VOID cpc_main_thread(ULONG thread_input);
 static void rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t RxLocation);
 
+/**
+ * @brief
+ *
+ * @param thread_input
+ * @return VOID
+ */
 VOID cpc_main_thread(ULONG thread_input) {
 
   uint32_t rng_num[2];
@@ -139,10 +145,24 @@ VOID cpc_main_thread(ULONG thread_input) {
 
   } // while
 
+  frame_data[0] = static_cast<uint8_t>(CAN_IP_ACK & 0xFF);
+  frame_data[1] = static_cast<uint8_t>((CAN_IP_ACK & 0xFF00) >> 8);
+  frame_size    = 2;
+  frame_id      = 0;
+  frame_id      = static_cast<uint32_t>(device_ip_addr_ip3 << CAN_IP_ID_IP);
+
   while (1) {
   }; // loop
 }
 
+/**
+ * @brief
+ *
+ * @param data
+ * @param len
+ * @param id
+ * @return can_ip_status_e
+ */
 can_ip_status_e send(uint8_t *data, uint8_t len, uint32_t id) {
   static CAN_IP_TxHeaderTypeDef txheader;
 
@@ -194,6 +214,12 @@ uint32_t wait_receive(uint8_t *data, uint32_t *id, uint16_t timeout) {
   return rxheader[0];
 }
 
+/**
+ * @brief
+ *
+ * @param can_ip_bus
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::init(CAN_IP_HandleType *can_ip_bus) {
   CHAR *pointer;
 
@@ -246,10 +272,10 @@ can_ip_status_e ip_client::init(CAN_IP_HandleType *can_ip_bus) {
 
   if (tx_queue_create(
           &rx_header_queue,
-          (CHAR *)"CPC id index Queue",
+          (CHAR *)"CPC header Queue",
           RX_HEADER_QUEUE_MSG_WORDS,
-          rx_filterindex_queue_memory,
-          sizeof(rx_filterindex_queue_memory)
+          rx_header_queue_memory,
+          sizeof(rx_header_queue_memory)
       ) != TX_SUCCESS) {
     return can_ip_status_e::CAN_IP_ERROR;
   }
@@ -257,6 +283,11 @@ can_ip_status_e ip_client::init(CAN_IP_HandleType *can_ip_bus) {
   return can_ip_status_e::CAN_IP_SUCCESS;
 }
 
+/**
+ * @brief
+ *
+ * @return can_IPv4_t
+ */
 can_IPv4_t ip_client::get_my_ip() {
   can_IPv4_t ip = {IPv4_DEFAULT_IP};
 
@@ -271,36 +302,75 @@ can_IPv4_t ip_client::get_my_ip() {
   return ip;
 }
 
+/**
+ * @brief
+ *
+ * @param ip
+ * @param port
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::create_UDP_socket(can_IPv4_t ip, uint32_t port) {
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
 
   return status;
 }
 
+/**
+ * @brief
+ *
+ * @param ip
+ * @param port
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::create_TCP_socket(can_IPv4_t ip, uint32_t port) {
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
 
   return status;
 }
 
+/**
+ * @brief
+ *
+ * @param data
+ * @param len
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::write_data(const uint8_t *data, uint8_t len) {
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
 
   return status;
 }
 
+/**
+ * @brief
+ *
+ * @param ip
+ * @param port
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::send_socket(can_IPv4_t ip, uint32_t port) {
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
 
   return status;
 }
 
+/**
+ * @brief
+ *
+ * @return can_ip_status_e
+ */
 can_ip_status_e ip_client::receive_socket() {
   can_ip_status_e status = can_ip_status_e::CAN_IP_SUCCESS;
 
   return status;
 }
 
+/**
+ * @brief
+ *
+ * @param len
+ * @return uint32_t
+ */
 uint32_t dlc_table(uint8_t len) {
 #ifdef FDCAN1
   if (len <= 8)
@@ -334,25 +404,26 @@ uint32_t dlc_table(uint8_t len) {
 #endif
 }
 
-static void
-rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t RxLocation) {
+/**
+ * @brief
+ *
+ * @param can_ip_bus
+ * @param RxFifoITs
+ * @param RxLocation
+ */
+void rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t RxLocation) {
   static uint8_t rx_buffer[64]{};
   static CAN_IP_RxHeaderTypeDef rxheader{};
-  static uint32_t header[can_ip::RX_HEADER_QUEUE_MSG_WORDS]{};
+  static ULONG header[can_ip::RX_HEADER_QUEUE_MSG_WORDS]{};
 
   if (can_ip_bus == can_ip::can_bus) {
     if ((RxFifoITs == CAN_IP_IT_RX_FIFO0_NEW_MESSAGE) ||
         (RxFifoITs == CAN_IP_IT_RX_FIFO1_NEW_MESSAGE)) {
       HAL_FDCAN_GetRxMessage(can_ip::can_bus, RxLocation, &rxheader, rx_buffer);
-      tx_queue_send(&can_ip::rx_packet_queue, rx_buffer, 1);
+      tx_queue_send(&can_ip::rx_packet_queue, rx_buffer, TX_NO_WAIT);
       header[0] = rxheader.DataLength;
       header[1] = rxheader.Identifier;
-      tx_queue_send(&can_ip::rx_header_queue, &header, 1);
-
-    } else if (
-        (RxFifoITs == CAN_IP_IT_RX_FIFO0_MESSAGE_LOST) ||
-        (RxFifoITs == CAN_IP_IT_RX_FIFO1_MESSAGE_LOST)
-    ) {
+      tx_queue_send(&can_ip::rx_header_queue, &header, TX_NO_WAIT);
     }
   }
 }
