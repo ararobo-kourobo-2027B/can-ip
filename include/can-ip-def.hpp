@@ -149,12 +149,12 @@ enum class node_location_e : uint8_t {
 };
 
 enum class node_detail_e : uint8_t {
-  UNKNOWN,
-  FRONT,
-  FRONT_LEFT  = 0x04,
-  FRONT_RIGHT = 0x05,
-  REAR_LEFT   = 0x06,
-  REAR_RIGHT  = 0x07,
+  UNKNOWN     = 0x00,
+  FRONT       = 0x01,
+  FRONT_LEFT  = 0x02,
+  FRONT_RIGHT = 0x03,
+  REAR_LEFT   = 0x04,
+  REAR_RIGHT  = 0x05,
 };
 
 // 「どういう役割か」: 機能種別

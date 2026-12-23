@@ -142,9 +142,7 @@ void rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t
     }
   }
 }
-} // namespace can_ip
 
-extern "C" {
 void server_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus) {}
 
 void server_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs) {
@@ -154,4 +152,4 @@ void server_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs) 
 void server_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo1ITs) {
   can_ip::rxfifo_callback(can_ip_bus, RxFifo1ITs, CAN_IP_RX_FIFO1);
 }
-}
+} // namespace can_ip
