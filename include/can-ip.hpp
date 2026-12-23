@@ -29,7 +29,7 @@ extern RNG_HandleTypeDef *rng;
 
 can_ip_status_e init(RNG_HandleTypeDef *hrng);
 can_ip_status_e add_bus(CAN_IP_HandleType *can_bus, can_fifo_e fifo);
-CAN_IP_HandleType *present_bus(uint8_t count_nummber);
+CAN_IP_HandleType *present_bus(uint8_t count_number);
 
 void client_TimeoutOccurredCallback(CAN_IP_HandleType *can_ip_bus);
 void client_RxFifo0Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifo0ITs);

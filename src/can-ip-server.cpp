@@ -29,8 +29,8 @@ static CAN_IP_HandleType *can_bus[CAN_IP_MAX_BUS]{};
 static uint8_t bus_counter{};
 
 static TX_QUEUE rx_packet_queue[CAN_IP_MAX_BUS]{};
-static constexpr uint32_t RX_PACKET_QUEUE_MSG_WORDS = TX_16_ULONG;
-static ULONG rx_queue_memory[CAN_IP_MAX_BUS][RX_PACKET_QUEUE_MSG_WORDS]{};
+static constexpr uint32_t RX_FRAME_POOL_COUNT = TX_16_ULONG;
+static ULONG rx_queue_memory[CAN_IP_MAX_BUS][RX_FRAME_POOL_COUNT]{};
 
 static TX_QUEUE rx_header_queue[CAN_IP_MAX_BUS]{};
 static constexpr uint32_t RX_HEADER_QUEUE_MSG_WORDS = TX_2_ULONG;
@@ -41,7 +41,11 @@ static constexpr uint32_t CPS_APP_THREAD_PRIO                 = 9;
 static constexpr uint32_t CPS_APP_THREAD_PREEMPTION_THRESHOLD = CPS_APP_THREAD_PRIO;
 static constexpr uint32_t CPS_APP_THREAD_TIME_SLICE           = TX_NO_TIME_SLICE;
 static constexpr uint32_t CPS_APP_THREAD_AUTO_START           = TX_AUTO_START;
+static constexpr uint32_t CPS_APP_THREAD_DONT_START           = TX_DONT_START;
 
+static can_ip_status_e send(uint8_t bus_num, uint8_t *data, uint8_t len, uint32_t id);
+static uint32_t wait_receive(uint8_t *bus_num, uint8_t *data, uint32_t *id, uint16_t timeout);
+static uint32_t dlc_table(uint8_t len);
 static VOID cps_main_thread(ULONG thread_input);
 static void rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t RxLocation);
 
@@ -93,7 +97,7 @@ can_ip_status_e ip_server::init() {
             CPS_APP_THREAD_PRIO,
             CPS_APP_THREAD_PREEMPTION_THRESHOLD,
             CPS_APP_THREAD_TIME_SLICE,
-            CPS_APP_THREAD_AUTO_START
+            CPS_APP_THREAD_DONT_START
         ) != TX_SUCCESS) {
       printf("CPS thread initializing error\n");
       return can_ip_status_e::CAN_IP_ERROR;
@@ -104,9 +108,9 @@ can_ip_status_e ip_server::init() {
     if (tx_queue_create(
             &rx_packet_queue[i],
             (CHAR *)"CPS rx packet Queue",
-            RX_PACKET_QUEUE_MSG_WORDS,
+            RX_FRAME_POOL_COUNT,
             rx_queue_memory[i],
-            sizeof(rx_packet_queue[i])
+            sizeof(rx_queue_memory[i])
         ) != TX_SUCCESS) {
       return can_ip_status_e::CAN_IP_ERROR;
     }
@@ -121,6 +125,10 @@ can_ip_status_e ip_server::init() {
     }
   }
 
+  if (tx_thread_resume(&cps_Thread) != TX_SUCCESS) {
+    return can_ip_status_e::CAN_IP_ERROR;
+  }
+
   return can_ip_status_e::CAN_IP_SUCCESS;
 }
 
@@ -131,8 +139,8 @@ void rxfifo_callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFifoITs, uint32_t
 
   for (uint8_t i = 0; i < bus_counter; i++) {
     if (can_ip_bus == can_ip::can_bus[i]) {
-      if ((RxFifoITs == CAN_IP_IT_RX_FIFO0_NEW_MESSAGE) ||
-          (RxFifoITs == CAN_IP_IT_RX_FIFO1_NEW_MESSAGE)) {
+      if (((RxFifoITs & CAN_IP_IT_RX_FIFO0_NEW_MESSAGE) != 0) ||
+          ((RxFifoITs & CAN_IP_IT_RX_FIFO1_NEW_MESSAGE) != 0)) {
         HAL_FDCAN_GetRxMessage(can_ip::can_bus[i], RxLocation, &rxheader, rx_buffer);
         tx_queue_send(&can_ip::rx_packet_queue[i], rx_buffer, TX_NO_WAIT);
         header[0] = rxheader.DataLength;

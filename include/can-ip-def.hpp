@@ -75,6 +75,14 @@ constexpr uint32_t CAN_IP_IT_RX_FIFO0_NEW_MESSAGE  = FDCAN_IT_RX_FIFO0_NEW_MESSA
 constexpr uint32_t CAN_IP_IT_RX_FIFO1_NEW_MESSAGE  = FDCAN_IT_RX_FIFO1_NEW_MESSAGE;
 constexpr uint32_t CAN_IP_IT_RX_FIFO0_MESSAGE_LOST = FDCAN_IT_RX_FIFO0_MESSAGE_LOST;
 constexpr uint32_t CAN_IP_IT_RX_FIFO1_MESSAGE_LOST = FDCAN_IT_RX_FIFO1_MESSAGE_LOST;
+constexpr uint32_t CAN_IP_DLC_BYTES_8              = FDCAN_DLC_BYTES_8;
+constexpr uint32_t CAN_IP_DLC_BYTES_12             = FDCAN_DLC_BYTES_12;
+constexpr uint32_t CAN_IP_DLC_BYTES_16             = FDCAN_DLC_BYTES_16;
+constexpr uint32_t CAN_IP_DLC_BYTES_20             = FDCAN_DLC_BYTES_20;
+constexpr uint32_t CAN_IP_DLC_BYTES_24             = FDCAN_DLC_BYTES_24;
+constexpr uint32_t CAN_IP_DLC_BYTES_32             = FDCAN_DLC_BYTES_32;
+constexpr uint32_t CAN_IP_DLC_BYTES_48             = FDCAN_DLC_BYTES_48;
+constexpr uint32_t CAN_IP_DLC_BYTES_64             = FDCAN_DLC_BYTES_64;
 
 #else
 #define CAN_IP_HandleType         CAN_HandleTypeDef

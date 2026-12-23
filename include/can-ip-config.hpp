@@ -20,8 +20,6 @@ namespace can_ip {
 #define STATIC_IPv4_SERVER 192, 168, 0, 1
 #define IPv4_ERROR_IP      255, 255, 255, 255
 
-#define STATIC_ESP_CAN_ID
-
 constexpr uint32_t IPv4_SUBNETMASK = can_ip::IPv4_ADDR(255, 255, 255, 0);
 
 constexpr uint32_t IP_STACK_MEM_POOL_SIZE  = 4096;
@@ -56,13 +54,14 @@ constexpr uint32_t CAN_IP_NAK = 0x8080;
 constexpr uint32_t CAN_IP_ID_TCP           = 0b0;
 constexpr uint32_t CAN_IP_ID_UDP           = 0b1;
 constexpr uint32_t CAN_IP_ID_PROTOCOL_MASK = 0b1;
-constexpr uint32_t CAN_IP_ID_IP            = 1;
-constexpr uint32_t CAN_IP_ID_IP_MASK       = static_cast<uint32_t>(0xFF << CAN_IP_ID_IP);
-constexpr uint32_t CAN_IP_ID_CMD           = 9;
-constexpr uint32_t CAN_IP_ID_CMD_MASK      = static_cast<uint32_t>(0b1 << CAN_IP_ID_CMD);
+constexpr uint32_t CAN_IP_ID_IP_SHIFT      = 1;
+constexpr uint32_t CAN_IP_ID_IP_MASK       = static_cast<uint32_t>(0xFF << CAN_IP_ID_IP_SHIFT);
+constexpr uint32_t CAN_IP_ID_CMD_SHIFT     = 9;
+constexpr uint32_t CAN_IP_ID_CMD_MASK      = static_cast<uint32_t>(0b1 << CAN_IP_ID_CMD_SHIFT);
 
-constexpr uint32_t CAN_IP_FD_ID_PORT      = 10;
-constexpr uint32_t CAN_IP_FD_ID_PORT_MASK = static_cast<uint32_t>(0xFFFF << CAN_IP_FD_ID_PORT);
+constexpr uint32_t CAN_IP_FD_ID_PORT_SHIFT = 10;
+constexpr uint32_t CAN_IP_FD_ID_PORT_MASK =
+    static_cast<uint32_t>(0xFFFF << CAN_IP_FD_ID_PORT_SHIFT);
 // FDCAN ID
 
 // Classic CAN ID

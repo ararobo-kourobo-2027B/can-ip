@@ -52,8 +52,9 @@ can_ip_status_e init(RNG_HandleTypeDef *hrng) {
  * @return can_ip_status_e
  */
 can_ip_status_e init_single_bus(uint8_t i) {
-  uint8_t frame_type;
+  uint8_t frame_type{};
   CAN_IP_FilterTypeDef filter{};
+  uint32_t status{};
 
   filter.FilterType = CAN_IP_FILTER_MASK; // filter is mask type
 
@@ -87,55 +88,47 @@ can_ip_status_e init_single_bus(uint8_t i) {
   } // fifo value error
 
   setting_default_id(&filter, frame_type);
-  if (CAN_IP_ConfigFilter(can_ip_bus[i], &filter) != HAL_OK) {
-    return can_ip_status_e::CAN_IP_ERROR;
-  }
+  status = CAN_IP_ConfigFilter(can_ip_bus[i], &filter);
 
-  CAN_IP_ConfigGlobalFilter(
+  status = CAN_IP_ConfigGlobalFilter(
       can_ip_bus[i], CAN_IP_REJECT, CAN_IP_REJECT, CAN_IP_REJECT_REMOTE, CAN_IP_REJECT_REMOTE
   );
   // discard unassigned IDs
 
   if (can_fifo[i] == can_fifo_e::fifo0) {
-    CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO0, CAN_IP_RX_FIFO_OVERWRITE);
+    status = CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO0, CAN_IP_RX_FIFO_OVERWRITE);
     // rxbuffer overwrite
 
-    CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO0, 10000);
+    status = CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO0, 10000);
     // timeout over 100hz
 
   } else if (can_fifo[i] == can_fifo_e::fifo1) {
-    CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO1, CAN_IP_RX_FIFO_OVERWRITE);
+    status = CAN_IP_ConfigRxFifoOverwrite(can_ip_bus[i], CAN_IP_RX_FIFO1, CAN_IP_RX_FIFO_OVERWRITE);
     // rxbuffer overwrite
 
-    CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO1, 10000);
+    status = CAN_IP_ConfigTimeoutCounter(can_ip_bus[i], CAN_IP_TIMEOUT_RX_FIFO1, 10000);
     // timeout over 100hz
   }
-  CAN_IP_EnableTimeoutCounter(can_ip_bus[i]);
+  status = CAN_IP_EnableTimeoutCounter(can_ip_bus[i]);
   // enable timeout counter
 
-  // CAN_IP_ConfigTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_PRESC_1);
-  // settings timestamp prescaler 1
-  // CAN_IP_EnableTimestampCounter(can_ip_bus[i], CAN_IP_TIMESTAMP_INTERNAL);
-  // enable timestamp counter
-
-  // HAL_FDCAN_ConfigTxDelayCompensation(can_ip_bus[i], TDC_OFFSET, 0);
-
-  CAN_IP_Start(can_ip_bus[i]);
+  status = CAN_IP_Start(can_ip_bus[i]);
   // start can
 
-  CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMEOUT_OCCURRED, 0);
+  status = CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMEOUT_OCCURRED, 0);
   // timeout event
 
-  // CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_TIMESTAMP_WRAPAROUND, 0);
-  // over timestamp counter event
-
   if (can_fifo[i] == can_fifo_e::fifo0) {
-    CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO0_NEW_MESSAGE, 0);
+    status = CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO0_NEW_MESSAGE, 0);
     // rx fifo new data and lost data event
   } else if (can_fifo[i] == can_fifo_e::fifo1) {
-    CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO1_NEW_MESSAGE, 0);
+    status = CAN_IP_ActivateNotification(can_ip_bus[i], CAN_IP_IT_RX_FIFO1_NEW_MESSAGE, 0);
     // rx fifo new data and lost data event
   } else {
+    return can_ip_status_e::CAN_IP_ERROR;
+  }
+
+  if (status != HAL_OK) {
     return can_ip_status_e::CAN_IP_ERROR;
   }
 
@@ -193,7 +186,7 @@ can_ip_status_e setting_default_id(CAN_IP_FilterTypeDef *filter, uint8_t frame_t
 }
 
 CAN_IP_HandleType *present_bus(uint8_t count_number) {
-  if (count_number >= CAN_IP_MAX_BUS) {
+  if (count_number > CAN_IP_MAX_BUS) {
     return nullptr;
   }
   if (count_number == 0) {
@@ -215,13 +208,6 @@ __weak void server_RxFifo1Callback(CAN_IP_HandleType *can_ip_bus, uint32_t RxFif
 
 extern "C" {
 #ifdef FDCAN1
-void HAL_FDCAN_TimestampWraparoundCallback(FDCAN_HandleTypeDef *hfdcan) {
-  if ((hfdcan == can_ip::can_ip_bus[0]) || (hfdcan == can_ip::can_ip_bus[1]) ||
-      (hfdcan == can_ip::can_ip_bus[2])) {
-    CAN_IP_ResetTimestampCounter(hfdcan);
-  }
-  // reset timestamp event
-}
 
 void HAL_FDCAN_TimeoutOccurredCallback(FDCAN_HandleTypeDef *hfdcan) {
   can_ip::client_TimeoutOccurredCallback(hfdcan);
